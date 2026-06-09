@@ -1,0 +1,11 @@
+Canonical guidance for this project lives in AGENTS.md. Read AGENTS.md
+first, then docs/README.md to find specs, ADRs, lessons, and the backlog.
+
+Key rules (see AGENTS.md for the full version):
+- Specs first: read docs/specs/ before architectural changes; update the
+  spec in the same change when desired behavior changes.
+- Backlog-driven: work flows through docs/backlog.md.
+- Small, reviewable commits: one concern per commit; never bundle a broad
+  refactor with a behavior change.
+- Keep builds/tests green after each step.
+- Work on local main; do not push or open PRs unless explicitly asked.

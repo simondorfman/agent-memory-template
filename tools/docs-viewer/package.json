@@ -1,0 +1,30 @@
+{
+  "name": "docs-viewer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local-first, mobile-friendly, read-only viewer for an outline backlog (docs/backlog.md) and the project's markdown docs.",
+  "scripts": {
+    "dev": "vite",
+    "dev:random": "DOCS_VIEWER_PORT=random vite",
+    "dev:lan": "DOCS_VIEWER_HOST=lan vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.4",
+    "marked": "^18.0.4",
+    "react": "^18.3.1",
+    "react-arborist": "^3.4.0",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}

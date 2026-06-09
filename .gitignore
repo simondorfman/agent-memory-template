@@ -1,0 +1,31 @@
+# ── OS / editor cruft ────────────────────────────────────────────────
+.DS_Store
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# ── Secrets / local config (never commit these) ──────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+*.local
+
+# ── Node / docs-viewer ───────────────────────────────────────────────
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+.tsbuild-node/
+*.log
+
+# ── Logs / runtime ───────────────────────────────────────────────────
+*.pid
+logs/
+
+# Add project-specific build output, caches, and large/media artifacts
+# here. Keep secrets, API keys, and personal data out of git.
