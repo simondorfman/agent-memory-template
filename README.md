@@ -1,355 +1,170 @@
 # agent-memory-template
 
-A durable, tool-agnostic **memory layer** (specs · decisions · lessons ·
-backlog) for building software with **LLM coding assistants** (Claude Code,
-Codex, Cursor, …). It gives your assistant consistent context to re-read at
-the start of every session, encodes a practical spec-driven, backlog-driven
-workflow, and ships a small phone-friendly viewer for your backlog and docs.
+[![checks](https://github.com/simondorfman/agent-memory-template/actions/workflows/checks.yml/badge.svg)](https://github.com/simondorfman/agent-memory-template/actions/workflows/checks.yml)
 
-Copy it, rename the placeholders, and start working with a coding assistant
-in a structured, low-friction way.
+A memory layer for building software with coding agents (Claude Code, Codex,
+Cursor and the rest): a short ranked list of what's next, one file per work
+item, and specs, decisions and lessons that outlive any one session. Plain
+Markdown, one Python script with no dependencies, and git hooks and CI that
+enforce the rules, because agents and people both forget rules written only
+in prose.
 
-> This template was extracted and generalized from a real project's
-> working method. It is intentionally **boring and simple** — markdown
-> files as the source of truth, plus one tiny read-only web viewer.
+Copy it, replace the placeholders, and your agents start every session from
+the same small, current context.
 
----
-
-## The workflow in one minute
-
-The core idea: give your AI assistant a **durable memory layer** it reads
-at the start of every session, so it stops re-deriving context (and
-re-litigating decisions) each time.
+## What's in it
 
 ```
-AGENTS.md          ← canonical rules for ALL assistants (CLAUDE.md, .cursorrules point here)
+AGENTS.md              the rules, for every agent (CLAUDE.md imports it)
 docs/
-  specs/           ← what SHOULD be true (load-bearing constraints), specs lead the code
-  adrs/            ← decisions + WHY (so they don't get reversed by accident)
-  lessons/         ← hard-won debugging / workflow memory
-  backlog.md       ← active work as a tab-indented outline (stable IDs)
-  backlog-completed.md
-prompts/           ← reusable prompts that encode the workflow
-tools/docs-viewer/ ← read-only web viewer for backlog + docs (phone-friendly)
-examples/launchd/  ← optional macOS auto-start for the viewer
+  NEXT.md              short ranked list: the only doc a session reads first
+  work/                one file per committed work item
+    ideas/             ideas and parked work; only the human promotes these
+    done/              finished and dropped items, kept as the record of why
+  milestones/          optional release stages with exit criteria
+  specs/               what should be true: load-bearing constraints
+  adrs/                decisions and why, so they aren't undone by accident
+  lessons/             hard-won debugging and workflow memory
+prompts/               plan an item, re-rank NEXT.md, sort a voice note
+Scripts/backlog.py     new, find, done, promote, park, list, due, lint
+.githooks/             lint on commit; refuse commits with no item ID
+.github/workflows/     the same lint in CI, plus a Markdown link check
 ```
 
-The loop:
+## The loop
 
-1. **Specs first.** Capture desired behavior in `docs/specs/` before
-   building. If a change disagrees with a spec, fix the spec first.
-2. **Backlog-driven.** Work flows through `docs/backlog.md`. Pick an item,
-   implement it, update its status.
-3. **Small prompts.** Hand the assistant one backlog item at a time using
-   a prompt from [`prompts/`](prompts/).
-4. **Keep memory current.** When behavior or architecture changes, update
-   the spec / add an ADR / add a lesson **in the same commit**.
-5. **Small, green commits.** One concern per commit; never bundle a broad
-   refactor with a behavior change.
+1. **Ask.** Tell the agent what you want, even as a rambling voice note. It
+   finds or writes the item file first: your words under Why, a checkable
+   Done when.
+2. **Plan big things.** Anything bigger than one session gets a plan in its
+   item, "cold read" by a fresh agent until it has no questions left, and
+   your OK before any code.
+3. **Build.** The agent works the top Ready row of `NEXT.md`, commits with
+   the item ID (the hook insists), and updates the spec, ADR or lesson in
+   the same commit when one changed.
+4. **Close.** `backlog.py done ID` moves the item to `done/`, and its row
+   leaves `NEXT.md`.
+5. **Re-rank.** You drag rows in `NEXT.md`, in an outliner or with
+   Option+arrow in VS Code, or ask an agent to re-rank and report
+   ([`prompts/rank.md`](prompts/rank.md)), with its pick on every decision
+   it leaves you.
 
-Why this works well with LLMs: the assistant gets consistent, compact
-context every session; decisions survive across sessions and across
-different tools; and the human stays in control of direction while the
-assistant does the typing.
+Parallel sessions each take their own item, or plan steps that don't share
+files, in their own git worktrees. Switching agents needs no handoff note:
+`NEXT.md` and the item files are the handoff. The details are in
+[`AGENTS.md`](AGENTS.md) and [`docs/work/README.md`](docs/work/README.md).
 
-See [`AGENTS.md`](AGENTS.md) for the full rules and
-[`docs/README.md`](docs/README.md) for the documentation map.
+## Setup
 
----
+```sh
+git clone https://github.com/simondorfman/agent-memory-template.git my-project
+cd my-project
+git config core.hooksPath .githooks
+python3 Scripts/backlog.py lint     # backlog.py lint: OK
+```
 
-## Starting a new project from this template
+Then:
 
-A checklist. Work top to bottom; most steps are a few minutes.
-
-**Copy & name**
-
-- [ ] Copy this folder (or use it as a GitHub template repo).
-- [ ] Pick your project name, repo name, product name, and owner.
-- [ ] Find & replace the placeholders across the repo (see the table below).
-- [ ] **Decide your project's license deliberately — don't skip this.**
-      This template ships an example MIT [`LICENSE`](LICENSE), and MIT makes
-      your project **open source**. If your project is closed/proprietary,
-      **delete `LICENSE`** (code with no license is "all rights reserved")
-      or replace it with a copyright / all-rights-reserved notice. Only keep
-      MIT — and add your year/owner — if you actually intend open source.
-
-**Make the docs yours**
-
+- [ ] Replace the placeholders: `PROJECT_NAME`, `PRODUCT_NAME`, `OWNER_NAME`,
+      `<YEAR>` and the `<<BUILD_COMMAND>>`-style commands. Find what's left
+      with `grep -rnE 'PROJECT_NAME|PRODUCT_NAME|OWNER_NAME|<<[A-Z_]+>>|<YEAR>|YYYY-MM-DD' . --exclude-dir=.git`.
 - [ ] Rewrite [`docs/specs/00-product-principles.md`](docs/specs/00-product-principles.md)
-      and [`01-product-brief.md`](docs/specs/01-product-brief.md) for your
-      product (these are the highest-leverage edits).
-- [ ] Fill in build/test/run commands and product constraints in
-      [`AGENTS.md`](AGENTS.md).
-- [ ] Replace the example backlog items in
-      [`docs/backlog.md`](docs/backlog.md) with real ones. Keep the
-      tab-indented format (one TAB per level).
-- [ ] Delete the example ADR/lesson once you have real ones (or keep them
-      as references).
+      and [`01-product-brief.md`](docs/specs/01-product-brief.md). These are
+      the highest-leverage edits.
+- [ ] Fill in the commands, standing rules and product constraints in
+      [`AGENTS.md`](AGENTS.md), and pick one of its two pushing options.
+- [ ] Replace the example items, milestone and `NEXT.md` rows with your own
+      (`python3 Scripts/backlog.py new FEAT "Title"`). Delete
+      `docs/milestones/` if you don't ship in stages.
+- [ ] **Choose your project's license.** The [`LICENSE`](LICENSE) here is
+      MIT, which makes a project open source. For a closed project, delete
+      it or replace it with your own notice.
+- [ ] Check `.gitignore` covers your build output and secrets before the
+      first commit.
 
-**Wire up the viewer**
+**Agents:** Claude Code reads `CLAUDE.md`, which imports `AGENTS.md`. Codex
+and Cursor read `AGENTS.md` directly. Cursor now supports `AGENTS.md`
+natively, so v2 drops the old `.cursorrules` pointer.
 
-- [ ] Edit content-dir globs in
-      [`tools/docs-viewer/src/lib/mdRegistry.ts`](tools/docs-viewer/src/lib/mdRegistry.ts)
-      and the dir list in `src/lib/mdLinks.ts` to match your repo.
-- [ ] Set the project name in `tools/docs-viewer/index.html`.
-- [ ] If your backlog uses a different ID convention, edit `ITEM_ID_RE` in
-      `tools/docs-viewer/src/parser/parseBacklog.ts`.
-- [ ] `cd tools/docs-viewer && npm install && npm run dev` — confirm it
-      loads.
+**Upgrading from v1:** the single `docs/backlog.md` outline and the web viewer
+are gone. Split the old backlog into item files with a script, and check
+the result line by line ([lesson 0004](docs/lessons/0004-keep-planning-files-lean-and-check-bulk-edits.md)).
 
-**Safety pass before first commit**
+## Six months in
 
-- [ ] Confirm `.gitignore` covers your build output, caches, and any
-      secrets/`.env` files.
-- [ ] Make sure no API keys, machine names, media files, or personal data
-      are about to be committed.
-- [ ] Do your single initial commit.
+This template comes out of one real project: a Mac and iPhone app I've been
+building since June 2026, almost entirely by talking to coding agents. Most
+days that's Claude Code, and Codex when my weekly Claude allowance runs out.
+I'm one person on two $20-a-month plans, and I mostly use the mid-tier models
+so the allowance lasts the week.
 
----
+By mid-December the project had:
 
-## Placeholders to replace
+- **2,181 commits** in six and a half months
+- **about 186,000 lines of Swift**, with more than 2,500 automated tests in
+  its core package
+- **73 decision records, 63 lessons, 29 specs and 59 research notes**
+- **510 work items** filed, from one-line bugs to multi-week features
 
-Search the repo for these and replace them everywhere:
+I'm not a large team, and much of that code exists because the agents write
+quickly and I ask for a lot. What I'm proudest of is that the project still
+holds together. That's mostly down to the memory layer this template
+describes. Lessons in particular keep paying off: the agent hits a familiar
+symptom, finds the lesson from two months ago, and skips a day of debugging
+it already did once.
 
-| Placeholder       | Meaning                               | Appears in                                  |
-| ----------------- | ------------------------------------- | ------------------------------------------- |
-| `PROJECT_NAME`    | Your project / repo name              | `AGENTS.md`, `CLAUDE.md`, docs, `index.html`|
-| `PRODUCT_NAME`    | The user-facing product name          | `docs/specs/*`                              |
-| `OWNER_NAME`      | You / the maintainer                  | `AGENTS.md`, docs frontmatter, `LICENSE`    |
-| `<YEAR>`          | Copyright year                        | `LICENSE`                                   |
-| `<<BUILD_COMMAND>>` etc. | Real build/test/run commands   | `AGENTS.md`                                 |
-| `__REPO_PATH__`, `__LABEL__`, `__NODE_BIN_DIR__`, `__PORT__` | LaunchAgent values | `examples/launchd/*` |
+**What broke was the backlog.** Version 1 kept every item in one Markdown
+outline, tab-indented so I could browse it in an outliner app. Six months
+later that file was about 220,000 tokens: bigger than any agent's working
+memory, while the rules still said "read the backlog at the start of every
+session." Agents quietly searched it instead. Parallel sessions all edited
+the same file and collided when merging. The outliner changed its save
+format and began damaging the file. There was a helper script for editing it
+safely, but the rule to use it lived in prose, and prose gets forgotten.
 
-A quick way to find anything still unfilled:
+**Version 2 changes the shape, not the idea:**
 
-```sh
-grep -rn -E 'PROJECT_NAME|PRODUCT_NAME|OWNER_NAME|<<[A-Z_]+>>|__[A-Z_]+__|<YEAR>' . \
-  --exclude-dir=node_modules --exclude-dir=.git
-```
+- one Markdown file per work item, with `ideas/` and `done/` folders beside
+  them;
+- a short ranked `NEXT.md` that is the only thing a session must read. I
+  still re-rank it by dragging rows in my outliner, or with Option+arrow in
+  VS Code; the format is one row per line so that keeps working, and lint
+  checks it;
+- git hooks and CI that enforce the rules, since agents and people both
+  forget. A commit without an item ID is refused, and an item with a due
+  date nags on every commit until it's done;
+- for anything bigger than one session, a plan written before the code and
+  "cold read" by a fresh agent until it has no questions left.
 
----
+Several of these ideas come from Dan Romero's published prompts (credits
+below). Moving a 263-item backlog over took one session and a script that
+compared every line before and after: 6,648 lines in, 6,648 out. The
+finished-work archive followed the same way (5,302 lines, none lost), and a
+first sweep found 17 items that had been built but never marked done. The
+hand-written handoff notes I used to write when switching between Claude and
+Codex went too: the repo is the handoff now.
 
-## The backlog format (and Bike)
+## Credits
 
-`docs/backlog.md` is a **tab-indented Markdown outline** — one TAB per
-nesting level, every line a `- ` bullet, top-level items keyed by a stable
-`PREFIX-NNN` id. It's plain Markdown and you can edit it in any text
-editor, but the format is specifically designed to work with
-**[Bike](https://www.hogbaysoftware.com/bike/)** by Hog Bay Software — a
-fast, native macOS/iOS outliner with folding, focus, filtering, and
-keyboard-driven editing.
-
-Concretely it targets **Bike 2**, which stores outlines as exactly this
-kind of tab-indented Markdown (Bike 1 used an HTML/XML format). Bike 2 is
-currently in beta — see the
-[Bike 2 release notes](https://www.hogbaysoftware.com/bike/releases2/).
-Open `docs/backlog.md` in Bike 2 and you get a real outliner over the same
-file the docs viewer reads.
-
-You don't *need* Bike. The one rule for any other editor: **preserve real
-tabs** — don't let it convert tabs to spaces, because the parser keys off
-the TAB character (in VS Code, turn off "Insert Spaces" for this file).
-The docs viewer is read-only, so Bike (or whatever editor you use) stays
-the single source of truth.
-
-## The docs viewer
-
-A small React + Vite, **read-only**, mobile-friendly viewer for
-`docs/backlog.md` and your markdown docs. Full details in
-[`tools/docs-viewer/README.md`](tools/docs-viewer/README.md).
-
-### Install & run
-
-```sh
-cd tools/docs-viewer
-npm install
-npm run dev
-```
-
-By default it binds to **loopback only** (`127.0.0.1`) and prints the
-`localhost` URL plus a clear `▶ Docs viewer ready at: …` line. Loopback is
-the secure default — see [Remote access](#remote-access-from-a-phone-tailscale)
-for how the phone still reaches it over Tailscale.
-
-### Choose the port
-
-```sh
-DOCS_VIEWER_PORT=8080 npm run dev   # fixed port (default is 4317)
-npm run dev:random                  # random free port, printed on start
-```
-
-`DOCS_VIEWER_PORT` accepts a number, `random`, or `0` (also random). With a
-fixed port, `strictPort` makes it fail loudly if the port is taken, so the
-printed URL is always real.
-
----
-
-## Remote access from a phone (Tailscale)
-
-The viewer has no authentication and (via Vite's dev file serving) can
-read repo files, so it must only be reachable by you. The secure pattern
-is: **keep the server on loopback and let `tailscale serve` bridge your
-tailnet to it.** `tailscale serve` runs on your Mac and proxies the
-tailnet to `127.0.0.1`, so the loopback default Just Works — without ever
-exposing the port to your local LAN.
-
-### HTTPS via `tailscale serve` (recommended)
-
-With the viewer running (`npm run dev`, loopback, default port 4317):
-
-```sh
-# Proxy your tailnet to the local viewer over HTTPS, in the background:
-tailscale serve --bg 4317
-# Check what's being served:
-tailscale serve status
-# Stop serving:
-tailscale serve reset
-```
-
-Then, from any device on your tailnet, open:
-
-```
-https://<your-mac-name>.<your-tailnet>.ts.net
-```
-
-Find your Mac's MagicDNS name with `tailscale status`, then add it to the
-viewer's Host-header allowlist via the `DOCS_VIEWER_ALLOWED_HOSTS` env var
-in a **gitignored** `tools/docs-viewer/.env.local`:
-
-```sh
-cd tools/docs-viewer
-cp .env.example .env.local
-# then set, e.g.:  DOCS_VIEWER_ALLOWED_HOSTS=my-mac.tailXXXX.ts.net
-```
-
-Keeping the hostname in `.env.local` (not in `vite.config.ts`) means your
-machine's URL is never committed. Restart `npm run dev` after editing it.
-
-<!-- TODO(you): fill in your actual values once, for copy/paste:
-     Mac MagicDNS name : __________.__________.ts.net
-     viewer port       : 4317 (or your chosen DOCS_VIEWER_PORT)
-     serve command     : tailscale serve --bg 4317
-     DOCS_VIEWER_ALLOWED_HOSTS (in .env.local): __________.__________.ts.net
-     Note: `tailscale serve` syntax has changed across versions. If the
-     command above errors, run `tailscale serve --help` and adapt. Older
-     versions used e.g. `tailscale serve https / http://127.0.0.1:4317`. -->
-
-### If you really want direct `:port` access (not recommended)
-
-`tailscale serve` is better in every way. But if you want to hit
-`http://<mac>.<tailnet>.ts.net:4317` directly, the server has to bind more
-than loopback:
-
-```sh
-npm run dev:lan        # DOCS_VIEWER_HOST=lan → binds 0.0.0.0 (all interfaces)
-```
-
-⚠️ This also exposes the viewer to your **local LAN** (any device on the
-same Wi-Fi), unauthenticated. Only do it on a network you fully trust, and
-set `DOCS_VIEWER_ALLOWED_HOSTS` to your exact MagicDNS name as a partial
-guard. Prefer `tailscale serve`.
-
-### ⚠️ Never use `tailscale funnel`
-
-`tailscale serve` keeps the viewer **private to your tailnet**.
-`tailscale funnel` would publish it to the **public internet** — don't:
-the viewer has no auth and can read repo files. Likewise, never
-port-forward it on your router.
-
----
-
-## Auto-start the viewer after login (optional, macOS)
-
-If you want the viewer always-on, see
-[`examples/launchd/`](examples/launchd/) for a LaunchAgent plus
-install/uninstall instructions. Manual start any time:
-
-```sh
-tools/docs-viewer/scripts/start.sh
-DOCS_VIEWER_PORT=random tools/docs-viewer/scripts/start.sh
-```
-
----
-
-## Using this with different assistants
-
-All three read the same rules:
-
-- **Claude Code** reads `CLAUDE.md` → which points to `AGENTS.md`.
-- **Codex** reads `AGENTS.md` directly.
-- **Cursor** reads `.cursorrules` → which points to `AGENTS.md`.
-
-Edit `AGENTS.md` only; the others are thin pointers. Start each session by
-asking the assistant to read `AGENTS.md`, then hand it a backlog item with
-a prompt from [`prompts/`](prompts/).
-
----
-
-## FAQ
-
-### How is this different from [GitHub's Spec Kit](https://github.com/github/spec-kit)?
-
-They share a name and a belief — *specs before code* — but they're
-different **kinds of thing**:
-
-- **Spec Kit is a tool.** You install a CLI (`specify`), and it gives your
-  assistant slash commands (`/specify`, `/plan`, `/tasks`, `/implement`, a
-  project `constitution`, …) that scaffold formal, per-feature spec
-  artifacts and drive the assistant to *generate the implementation from
-  them*. It's an opinionated, batteries-included system, strongest for
-  greenfield feature generation, backed by GitHub and a large community.
-
-- **This is a convention, not a tool.** There's nothing to install — it's
-  a handful of plain Markdown files you own and edit directly, plus one
-  tiny read-only viewer. The goal isn't to generate features from
-  executable specs; it's to give your assistant a **durable memory layer**
-  (specs + ADRs + lessons + backlog) that it re-reads at the start of every
-  session, so context and decisions survive across sessions and across
-  tools.
-
-|                       | This template                          | Spec Kit                                  |
-| --------------------- | -------------------------------------- | ----------------------------------------- |
-| Form                  | Markdown files you own                 | Installed CLI + generated artifacts       |
-| Install / deps        | None                                   | `uv` / Python, the `specify` tool         |
-| Emphasis              | Persistent memory for long-lived work  | Generating features from formal specs     |
-| Best at               | Solo dev + AI, ongoing / brownfield    | Greenfield feature generation, teams      |
-| Decision history      | First-class (ADRs)                     | —                                         |
-| Debugging memory      | First-class (lessons)                  | —                                         |
-| Review on the go      | Phone-friendly viewer (Tailscale)      | —                                         |
-| Lock-in               | Zero — delete what you don't want      | Tied to the tool's structure              |
-
-### When should I use Spec Kit instead?
-
-Reach for **Spec Kit** if you want:
-
-- a turnkey CLI that scaffolds and enforces the process for you, rather
-  than Markdown conventions you maintain by hand;
-- **greenfield generation** — turning a fresh, formal spec into a whole
-  feature or app in one structured pass;
-- a **team** that benefits from enforced, uniform per-feature structure
-  (branches, artifacts, clarify/analyze steps);
-- the larger ecosystem: 30+ supported agents, presets/extensions, and an
-  active community.
-
-Use **this template** if you want a no-install, no-lock-in, fully-owned set
-of Markdown conventions for working with an assistant on a **long-lived**
-project — where the payoff is durable memory (why decisions were made, what
-bugs cost you) and low-friction review, not formal spec-to-code generation.
-
-The two aren't mutually exclusive: you could use Spec Kit's commands to
-generate a feature and still keep an ADR/lessons memory layer like this one
-around it. Pick whichever matches how you actually work.
-
----
+- **Dan Romero**'s published prompts shaped v2. His
+  [proceed prompt](https://danromero.org/prompts/proceed) separates committed
+  work from ideas and ends every report with the agent's pick on each open
+  decision: the `ideas/` folder and [`prompts/rank.md`](prompts/rank.md)
+  follow it. His [plan prompt](https://danromero.org/prompts/plan) settles
+  every decision before code and has a fresh agent cold-read the plan:
+  [`prompts/plan.md`](prompts/plan.md) follows it. His
+  [Mac mini agent hub](https://danromero.org/prompts/mac-mini-agent-hub)
+  sets up an always-on machine for agent sessions in worktrees. Read the
+  originals.
+- [Bike](https://www.hogbaysoftware.com/bike/), the outliner I rank
+  `NEXT.md` in, and the reason its format rules exist.
 
 ## License
 
-**Two different things — don't conflate them:**
+Two separate things:
 
-- **This template's own license:** the template tooling is offered under
-  [MIT](LICENSE) — reuse it freely.
-- **Your project's license:** when you start a project from this template,
-  the inherited `LICENSE` is only an example. **Choose deliberately.** MIT
-  makes your project open source; if it's proprietary, delete `LICENSE` (no
-  license = "all rights reserved") or replace it with your own copyright
-  notice. Don't ship MIT by accident.
+- **This template** is [MIT](LICENSE): reuse it freely.
+- **Your project's license** is your choice. The inherited `LICENSE` is only
+  an example; MIT makes your project open source. If it's proprietary,
+  delete `LICENSE` (no license means all rights reserved) or replace it with
+  your own notice.

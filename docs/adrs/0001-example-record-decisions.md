@@ -11,7 +11,7 @@ Owner: OWNER_NAME
 ## Decision
 
 - Record significant architecture and direction decisions as numbered
-  ADRs in `docs/adrs/`, and reference them from specs and the backlog.
+  ADRs in `docs/adrs/`, and reference them from specs and work items.
 
 ## Context
 
@@ -47,7 +47,7 @@ Owner: OWNER_NAME
 
 - Specs: [../specs/00-product-principles.md](../specs/00-product-principles.md)
 - Lessons: [../lessons/](../lessons/)
-- Backlog items:
+- Work items:
 
 ## Notes
 

@@ -1,0 +1,4 @@
+- Next, ranked: the top row is next. Ranked YYYY-MM-DD by OWNER_NAME. How to read and edit this list: docs/work/README.md.
+- FEAT-001 Add a dark mode — Agent — Ready. The plan in the item is approved; start with step 1, the colour tokens.
+- Pick the three launch screenshots — You — Ready. Choose from the drafts in the shared folder; Agent then crops and adds them to the store page.
+- FEAT-001 Dark mode on a real phone — Agent + device — Waits on: FEAT-001 step 2. Check contrast outdoors on a real phone, not only the simulator.

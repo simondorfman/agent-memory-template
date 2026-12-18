@@ -14,13 +14,11 @@
 secrets.*
 *.local
 
-# ── Node / docs-viewer ───────────────────────────────────────────────
-node_modules/
-dist/
+# ── Build output and scratch work ────────────────────────────────────
 build/
-.vite/
-*.tsbuildinfo
-.tsbuild-node/
+dist/
+node_modules/
+__pycache__/
 *.log
 
 # ── Logs / runtime ───────────────────────────────────────────────────

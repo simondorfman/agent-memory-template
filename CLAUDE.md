@@ -1,17 +1,8 @@
 # Working on PROJECT_NAME (Claude Code)
 
-Canonical assistant guidance lives in [`AGENTS.md`](AGENTS.md).
+The rules live in `AGENTS.md`, shared with Codex, Cursor and other agents,
+and are imported here so Claude loads them every session:
 
-Claude sessions should read `AGENTS.md` first, then use
-[`docs/README.md`](docs/README.md) to find specs, ADRs, lessons, and the
-backlog before doing architectural work, migrations, or major debugging.
-This file is intentionally a thin pointer so Claude follows the same rules
-as Codex, Cursor, and other assistants.
+@AGENTS.md
 
-## Git workflow (summary — see AGENTS.md)
-
-Work directly on the local `main` branch unless explicitly told otherwise.
-Do not create branches, pull requests, issues, or pushes unless asked.
-After each coherent change: review `git diff`, run relevant checks, commit
-locally to `main` with a clear message. Do not push to any remote unless
-explicitly requested.
+What's next is in `docs/NEXT.md`; each work item is a file in `docs/work/`.

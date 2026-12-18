@@ -49,7 +49,7 @@ Tags: process, commits, review, example
 
 - Specs: [../specs/00-product-principles.md](../specs/00-product-principles.md)
 - ADRs:
-- Backlog items:
+- Work items:
 
 ## Notes
 

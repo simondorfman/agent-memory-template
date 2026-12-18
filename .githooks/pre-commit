@@ -1,0 +1,17 @@
+#!/bin/sh
+# Checks the work items whenever a commit touches them (docs/work/README.md).
+if git diff --cached --name-only | grep -qE '^(docs/(work/|NEXT\.md|milestones/)|Scripts/backlog\.py)'; then
+  python3 Scripts/backlog.py lint >/dev/null || {
+    echo "pre-commit: fix the problems above (python3 Scripts/backlog.py lint), then commit again." >&2
+    exit 1
+  }
+fi
+
+# Dated reminders (a '- Due: YYYY-MM-DD' line in an open item) print on every
+# commit from that day on, so a yearly job can't hide in a folder. Never blocks.
+due=$(python3 Scripts/backlog.py due 2>/dev/null)
+if [ -n "$due" ]; then
+  echo "Reminder: these items are due (python3 Scripts/backlog.py due):" >&2
+  echo "$due" >&2
+fi
+exit 0

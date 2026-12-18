@@ -34,8 +34,8 @@ Owner: OWNER_NAME
 
 - Specs:
 - Lessons:
-- Backlog items:
+- Work items:
 
 ## Notes
 
-- Keep this short. Put implementation detail in specs or the backlog.
+- Keep this short. Put implementation detail in specs or work items.

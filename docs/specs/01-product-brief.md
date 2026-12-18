@@ -49,4 +49,4 @@ and what success looks like.
 
 - Specs: [00 Product Principles](00-product-principles.md),
   [02 Architecture](02-architecture.md)
-- Backlog: [../backlog.md](../backlog.md)
+- Next: [../NEXT.md](../NEXT.md) and [../work/](../work/)

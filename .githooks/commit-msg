@@ -1,0 +1,9 @@
+#!/bin/sh
+# Every commit names the work item it belongs to (docs/work/README.md).
+# Pure housekeeping with no item says [no-item]. Merges, reverts and fixups pass.
+msg="$1"
+grep -qE '^(Merge|Revert|fixup!|squash!)' "$msg" && exit 0
+grep -v '^#' "$msg" | grep -qE '\b([A-Z]+-)+[0-9]{3}\b|\[no-item\]' && exit 0
+echo "commit-msg: name the work item (e.g. FEAT-001) in the message, or write [no-item] for housekeeping." >&2
+echo "  Find one: python3 Scripts/backlog.py find ID    Make one: python3 Scripts/backlog.py new FEAT \"Title\"" >&2
+exit 1

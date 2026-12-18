@@ -1,0 +1,25 @@
+# FEAT-001 Add a dark mode
+
+- Status: in progress
+- Priority: P2
+- Milestone: MILE-001 first users
+- Tags:
+  - ui
+- Why:
+  - OWNER_NAME, YYYY-MM-DD: "I use it at night and the white screen is blinding. Follow the system setting."
+- Done when:
+  - With the system in dark mode, every screen uses the dark palette, and the contrast test passes (`<<TEST_COMMAND>> --filter Contrast`).
+- Tasks:
+  - [x] Agree the plan
+  - [ ] Step 1: colour tokens
+  - [ ] Step 2: screens use the tokens
+- Plan:
+  - Decided:
+    - Follow the system setting; no in-app switch for now (OWNER_NAME, YYYY-MM-DD).
+    - Colours come from one token file, so screens never name a colour (agent's pick: one place to change).
+  - Not doing:
+    - A custom theme picker.
+  - Steps:
+    - Step 1, colour tokens (`src/theme/`). Done when: the token file has light and dark values for every colour, and the contrast test passes.
+    - Step 2, screens use the tokens (`src/screens/`). Done when: a search for hex colours in `src/screens/` finds nothing.
+  - Cold read: a fresh agent had no questions left on YYYY-MM-DD.

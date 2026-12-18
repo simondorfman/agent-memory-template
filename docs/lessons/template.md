@@ -37,7 +37,7 @@ Tags: tag-one, tag-two
 
 - Specs:
 - ADRs:
-- Backlog items:
+- Work items:
 
 ## Notes
 

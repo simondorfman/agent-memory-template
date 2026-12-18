@@ -33,6 +33,9 @@ small bug.
 | Lesson                                       | Status | Tags             |
 | -------------------------------------------- | ------ | ---------------- |
 | [0001](0001-example-lesson.md)               | Active | process, example |
+| [0002](0002-say-which-build-is-running.md)   | Active | builds, testing, handoff |
+| [0003](0003-make-important-rules-checks.md)  | Active | process, hooks, ci, agents |
+| [0004](0004-keep-planning-files-lean-and-check-bulk-edits.md) | Active | docs, backlog, migrations |
 
 ## Template
 

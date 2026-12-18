@@ -1,18 +1,21 @@
 # Prompts
 
-Reusable prompts for working on this project with a coding assistant
-(Claude Code, Codex, Cursor, etc.). They encode the workflow so you don't
-have to re-explain it every session.
+Three short prompts for the moments that need more than "do the next thing".
+Paste one to your agent; each assumes it has read `AGENTS.md` and
+`docs/NEXT.md`.
 
-Copy a prompt, fill in the `<<…>>` placeholders, and paste it to your
-assistant. Keep them short and concrete — long prompts dilute.
+| Prompt | Use it when |
+| --- | --- |
+| [plan.md](plan.md) | An item is bigger than one session and needs a plan before code. |
+| [rank.md](rank.md) | `NEXT.md` has drifted: re-rank it, close what's built, report. |
+| [brain-dump.md](brain-dump.md) | You've recorded a long voice note full of requests and ideas. |
 
-| Prompt                                                | Use when…                                                  |
-| ----------------------------------------------------- | ---------------------------------------------------------- |
-| [implementation-prompt.md](implementation-prompt.md)  | Picking up a backlog item to implement                     |
-| [docs-update-prompt.md](docs-update-prompt.md)        | Behavior/architecture changed and docs must catch up       |
-| [backlog-triage-prompt.md](backlog-triage-prompt.md)  | The backlog has drifted and needs grooming/reprioritising  |
+`plan.md` and `rank.md` follow Dan Romero's published
+[plan](https://danromero.org/prompts/plan) and
+[proceed](https://danromero.org/prompts/proceed) prompts, adapted to the item
+files here. Read his originals too; his
+[Mac mini agent hub](https://danromero.org/prompts/mac-mini-agent-hub) is
+worth a look if you want agents running on an always-on machine.
 
-These prompts assume the assistant has already read `AGENTS.md` and the
-relevant docs. The first thing every session should do is read
-`AGENTS.md`.
+For everyday work you don't need a prompt: "do the top Ready row in NEXT.md"
+is enough, because the rules are in `AGENTS.md`.
