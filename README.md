@@ -56,12 +56,21 @@ files, in their own git worktrees. Switching agents needs no handoff note:
 
 ## Setup
 
+Click **[Use this template](https://github.com/simondorfman/agent-memory-template/generate)**
+at the top of this page to make your own repo. It starts with one commit
+holding this template, and GitHub shows "generated from" with a link back
+here. Then clone your new repo and turn the hooks on:
+
 ```sh
-git clone https://github.com/simondorfman/agent-memory-template.git my-project
+git clone https://github.com/YOU/my-project.git
 cd my-project
-git config core.hooksPath .githooks
-python3 Scripts/backlog.py lint     # backlog.py lint: OK
+git config core.hooksPath .githooks   # once per clone: clones never carry it
+python3 Scripts/backlog.py lint       # backlog.py lint: OK
 ```
+
+Without GitHub, clone this repo and start a fresh history:
+`git clone --depth 1 https://github.com/simondorfman/agent-memory-template.git my-project`,
+then `rm -rf .git && git init` inside it.
 
 Then:
 
@@ -79,8 +88,13 @@ Then:
 - [ ] **Choose your project's license.** The [`LICENSE`](LICENSE) here is
       MIT, which makes a project open source. For a closed project, delete
       it or replace it with your own notice.
-- [ ] Check `.gitignore` covers your build output and secrets before the
-      first commit.
+- [ ] Point the README's checks badge at your repo, or delete it, and
+      start `CHANGELOG.md` over (or delete it).
+- [ ] Check `.gitignore` covers your build output and secrets before your
+      first commit. The hook wants an item ID in every commit message;
+      `[no-item]` is fine for the set-up commit.
+- [ ] Optional: a line in your README such as "Built with
+      [agent-memory-template](https://github.com/simondorfman/agent-memory-template)".
 
 **Agents:** Claude Code reads `CLAUDE.md`, which imports `AGENTS.md`. Codex
 and Cursor read `AGENTS.md` directly. Cursor now supports `AGENTS.md`
